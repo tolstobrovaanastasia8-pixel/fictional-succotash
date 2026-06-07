@@ -228,7 +228,7 @@
       border: 1px solid var(--line);
       border-radius: 10px;
       background: #1A0B17;
-      height: 158px; margin-top: auto; padding: 16px 21px;
+      height: 158px; margin-top: 13px; padding: 16px 21px;
     }
     .site-footer h2 { margin-top: 0; font-size: 24px; font-weight: 800; line-height: 1.1; }
     .site-footer address { margin: -15px 0 0; color: var(--muted); font-style: normal; font-size: 14px; line-height: 1.18; }
@@ -333,6 +333,32 @@
   </div>
 
   <script>
+  (function setupCabinetAccess() {
+    const loginPage = 'login-and-registration.html';
+    const cabinetPage = 'cabinet.html';
+    const currentPage = window.location.pathname.split('/').pop() || 'index.html';
+    const isLoggedIn = () => Boolean(localStorage.getItem('df_username'));
+
+    if (currentPage === cabinetPage && !isLoggedIn()) {
+      window.location.replace(loginPage);
+      return;
+    }
+
+    const cabinetLinks = new Set([
+      ...document.querySelectorAll('a[href="cabinet.html"]'),
+      ...Array.from(document.querySelectorAll('.main-nav a')).filter(link => link.textContent.trim() === 'Личный кабинет')
+    ]);
+
+    cabinetLinks.forEach(link => {
+      link.setAttribute('href', isLoggedIn() ? cabinetPage : loginPage);
+      link.addEventListener('click', event => {
+        if (isLoggedIn()) return;
+        event.preventDefault();
+        localStorage.setItem('df_after_auth_redirect', cabinetPage);
+        window.location.href = loginPage;
+      });
+    });
+  })();
   /* ── DRAMAS ── */
   const DRAMAS = [
     { title: "Девять пазлов",              url: "nine-puzzles.html" },
